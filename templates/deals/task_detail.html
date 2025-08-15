@@ -1,19 +1,42 @@
-<html>
-  <body>
-    <h1>Детализация задачи ID: {{ task.id }}</h1>
-    <ul>
-      <li>
-        <a href="{% url 'deals:home' %}">На главную</a>
-      </li>
-      <li>
-        <a href="{% url 'deals:task_list' %}">В список задач</a>
-      </li>
-    </ul>
-    <h2>{{ task.title }}</h2>
-    <p>{{ task.text }}</p>
-    {% if task.image %}
-      <img src="{{ task.image.url }}">
-    {% endif %}
+{% extends "base.html" %}
 
-  </body>
-</html>
+{% block title %}{{ task.title }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+      <h3>{{ task.title }}</h3>
+      <div>
+        <a href="{% url 'deals:task_edit' task.slug %}" class="btn btn-warning">Редактировать</a>
+        <a href="{% url 'deals:task_delete' task.slug %}" class="btn btn-danger">Удалить</a>
+      </div>
+    </div>
+    <div class="card-body">
+      {% if task.image %}
+        <img src="{{ task.image.url }}" class="img-fluid rounded mb-3" alt="Изображение для задачи">
+      {% endif %}
+
+      <p class="card-text">{{ task.text|linebreaksbr }}</p>
+
+      <ul class="list-group list-group-flush">
+        <li class="list-group-item">
+          <strong>Статус:</strong> {{ task.get_status_display }}
+        </li>
+        <li class="list-group-item">
+          <strong>Приоритет:</strong> {{ task.get_priority_display }}
+        </li>
+        <li class="list-group-item">
+          <strong>Срок выполнения:</strong> {{ task.due_date|date:"d.m.Y H:i" }}
+        </li>
+        <li class="list-group-item">
+          <strong>Дата создания:</strong> {{ task.created_at|date:"d.m.Y H:i" }}
+        </li>
+      </ul>
+    </div>
+    <div class="card-footer">
+      <a href="{% url 'deals:task_list' %}" class="btn btn-secondary">Назад к списку задач</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

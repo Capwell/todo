@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}Выход{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Выход</div>
+      <div class="card-body">
+        <p>Вы успешно вышли из своей учётной записи.</p>
+        <a href="{% url 'users:login' %}">Войти снова</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

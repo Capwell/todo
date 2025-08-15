@@ -1,13 +1,49 @@
-<html>
-  <body>
-    <h1>Список задач</h1>
-    <ul>
-      {% for task in object_list %}
-        <li>
-          <a href="{% url 'deals:task_detail' task.slug %}">{{ task.title }}</a>
-        </li>
-      {% endfor %}
-    </ul>
-    <a href="{% url 'deals:home' %}">На главную</a>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Мои задачи{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Мои задачи</h1>
+    <a href="{% url 'deals:home' %}" class="btn btn-primary">Добавить новую задачу</a>
+  </div>
+
+  {% if tasks %}
+    <div class="table-responsive">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th scope="col">Название</th>
+            <th scope="col">Статус</th>
+            <th scope="col">Приоритет</th>
+            <th scope="col">Срок выполнения</th>
+            <th scope="col">Действия</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in tasks %}
+            <tr>
+              <td>
+                <a href="{% url 'deals:task_detail' task.slug %}">{{ task.title }}</a>
+              </td>
+              <td>{{ task.get_status_display }}</td>
+              <td>{{ task.get_priority_display }}</td>
+              <td>{{ task.due_date|date:"d.m.Y H:i" }}</td>
+              <td>
+                <a href="{% url 'deals:task_detail' task.slug %}" class="btn btn-sm btn-info">Просмотр</a>
+                <a href="{% url 'deals:task_edit' task.slug %}" class="btn btn-sm btn-warning">Редактировать</a>
+                <a href="{% url 'deals:task_delete' task.slug %}" class="btn btn-sm btn-danger">Удалить</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-info" role="alert">
+      У вас пока нет ни одной задачи. <a href="{% url 'deals:home' %}" class="alert-link">Создайте свою первую задачу!</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

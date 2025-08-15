@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'static_pages',
     'deals',
+    'users',
 ]
 
 MIDDLEWARE = [
@@ -107,3 +108,7 @@ STATIC_URL = '/static/'
 
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 MEDIA_URL = '/media/'
+
+LOGIN_URL = 'users:login'
+LOGIN_REDIRECT_URL = 'deals:task_list'
+LOGOUT_REDIRECT_URL = 'deals:home'

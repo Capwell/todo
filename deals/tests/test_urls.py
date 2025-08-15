@@ -1,5 +1,8 @@
+from http import HTTPStatus
+
 from django.contrib.auth import get_user_model
-from django.test import TestCase, Client
+from django.test import Client, TestCase
+from django.urls import reverse
 
 from deals.models import Task
 
@@ -10,71 +13,61 @@ class TaskURLTests(TestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-
-        # Создадим запись в БД для проверки доступности адреса task/test-slug/
-        Task.objects.create(
-            title='Тестовый заголовок',
+        cls.user_author = User.objects.create_user(username='author')
+        cls.user_other = User.objects.create_user(username='other')
+        cls.task = Task.objects.create(
+            title='Тестовая задача',
             text='Тестовый текст',
-            slug='test-slug',
+            slug='test-task-slug',
+            author=cls.user_author,
         )
 
     def setUp(self):
-        # Создаем неавторизованный клиент
         self.guest_client = Client()
-        # Создаем авторизованый клиент
-        self.user = User.objects.create_user(username='StasBasov')
-        self.authorized_client = Client()
-        self.authorized_client.force_login(self.user)
+        self.author_client = Client()
+        self.author_client.force_login(self.user_author)
+        self.other_client = Client()
+        self.other_client.force_login(self.user_other)
 
-    # Проверяем общедоступные страницы
-    def test_home_url_exists_at_desired_location(self):
-        """Страница / доступна любому пользователю."""
-        response = self.guest_client.get('/')
-        self.assertEqual(response.status_code, 200)
-
-    def test_task_added_url_exists_at_desired_location(self):
-        """Страница /added/ доступна любому пользователю."""
-        response = self.guest_client.get('/added/')
-        self.assertEqual(response.status_code, 200)
-
-    # Проверяем доступность страниц для авторизованного пользователя
-    def test_task_list_url_exists_at_desired_location(self):
-        """Страница /task/ доступна авторизованному пользователю."""
-        response = self.authorized_client.get('/task/')
-        self.assertEqual(response.status_code, 200)
-
-    def test_task_detail_url_exists_at_desired_location_authorized(self):
-        """Страница /task/test-slug/ доступна авторизованному пользователю."""
-        response = self.authorized_client.get('/task/test-slug/')
-        self.assertEqual(response.status_code, 200)
-
-    # Проверяем редиректы для неавторизованного пользователя
-    def test_task_list_url_redirect_anonymous_on_admin_login(self):
-        """Страница /task/ перенаправит анонимного пользователя
-        на страницу логина.
-        """
-        response = self.guest_client.get('/task/', follow=True)
-        self.assertRedirects(
-            response, '/admin/login/?next=/task/')
-
-    def test_task_detail_url_redirect_anonymous_on_admin_login(self):
-        """Страница /task/test_slug/ перенаправит анонимного пользователя
-        на страницу логина.
-        """
-        response = self.client.get('/task/test-slug/', follow=True)
-        self.assertRedirects(
-            response, ('/admin/login/?next=/task/test-slug/'))
-
-    # Проверка вызываемых шаблонов для каждого адреса
-    def test_urls_uses_correct_template(self):
-        """URL-адрес использует соответствующий шаблон."""
-        templates_url_names = {
-            'deals/home.html': '/',
-            'deals/added.html': '/added/',
-            'deals/task_list.html': '/task/',
-            'deals/task_detail.html': '/task/test-slug/',
+    def test_url_status_for_guest(self):
+        """Проверка статусов URL для неавторизованного пользователя."""
+        login_url = reverse('users:login')
+        urls = {
+            reverse('deals:home'): HTTPStatus.OK,
+            reverse('deals:task_list'): HTTPStatus.FOUND, # Redirect
+            reverse('deals:task_detail', args=[self.task.slug]): HTTPStatus.FOUND,
+            reverse('deals:task_edit', args=[self.task.slug]): HTTPStatus.FOUND,
+            reverse('deals:task_delete', args=[self.task.slug]): HTTPStatus.FOUND,
         }
-        for template, url in templates_url_names.items():
+        for url, expected_status in urls.items():
             with self.subTest(url=url):
-                response = self.authorized_client.get(url)
-                self.assertTemplateUsed(response, template)
+                response = self.guest_client.get(url)
+                self.assertEqual(response.status_code, expected_status)
+                if expected_status == HTTPStatus.FOUND:
+                    self.assertRedirects(response, f'{login_url}?next={url}')
+
+    def test_url_status_for_author(self):
+        """Проверка статусов URL для автора задачи."""
+        urls = [
+            reverse('deals:home'),
+            reverse('deals:task_list'),
+            reverse('deals:task_detail', args=[self.task.slug]),
+            reverse('deals:task_edit', args=[self.task.slug]),
+            reverse('deals:task_delete', args=[self.task.slug]),
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                response = self.author_client.get(url)
+                self.assertEqual(response.status_code, HTTPStatus.OK)
+
+    def test_url_status_for_other_user(self):
+        """Проверка статусов URL для другого авторизованного пользователя."""
+        urls = {
+            reverse('deals:task_detail', args=[self.task.slug]): HTTPStatus.NOT_FOUND,
+            reverse('deals:task_edit', args=[self.task.slug]): HTTPStatus.NOT_FOUND,
+            reverse('deals:task_delete', args=[self.task.slug]): HTTPStatus.NOT_FOUND,
+        }
+        for url, expected_status in urls.items():
+            with self.subTest(url=url):
+                response = self.other_client.get(url)
+                self.assertEqual(response.status_code, expected_status)

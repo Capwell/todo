@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}
+  {% if view.object %}
+    Редактировать задачу
+  {% else %}
+    Добавить задачу
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">
+        {% if view.object %}
+          Редактировать задачу: {{ view.object.title }}
+        {% else %}
+          Добавить новую задачу
+        {% endif %}
+      </div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          {{ form.as_p }}
+          <button type="submit" class="btn btn-primary">Сохранить</button>
+          <a href="{% url 'deals:task_list' %}" class="btn btn-secondary">Отмена</a>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

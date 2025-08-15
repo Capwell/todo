@@ -1,6 +1,14 @@
-<html>
-  <body>
-    <h1>Задача успешно добавлена</h1>
-    <a href="{% url 'deals:home' %}">На главную</a>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Задача добавлена{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="row">
+    <div class="col">
+      <h1>Задача успешно добавлена!</h1>
+      <p>Вы можете <a href="{% url 'deals:task_list' %}">посмотреть список своих задач</a> или <a href="{% url 'deals:home' %}">добавить еще одну</a>.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

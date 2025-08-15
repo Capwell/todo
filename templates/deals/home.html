@@ -1,25 +1,25 @@
-<html>
-  <body>
-    <h1>Домашняя страница</h1>
-    <ul>
-      <li>
-        <a href="{% url 'static_pages:about' %}">О проекте</a>
-      </li>
-      <li>
-        <a href="{% url 'deals:task_list' %}">Список задач</a>
-      </li>
-    </ul>
-    <h2>Добавить задачу</h2>
-    <!-- enctype определяет способ кодирования данных формы
-    при их отправке на сервер.
-    Обычно устанавливать значение атрибута enctype не требуется,
-    данные вполне правильно понимаются на стороне сервера.
-    Однако если используется поле для отправки файла (input type="file"),
-    следует определить атрибут enctype как multipart/form-data. -->
-    <form action="" method="post" enctype="multipart/form-data">
-      {% csrf_token %}
-      {{ form.as_p }}
-    <input type="submit" value="Сохранить">
-  </form>
-  </body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Главная страница{% endblock %}
+
+{% block content %}
+  <div class="container">
+    <div class="row">
+      <div class="col">
+        <h1>Добро пожаловать в Менеджер Задач!</h1>
+        <p>Это простое приложение поможет вам управлять своими делами.</p>
+
+        {% if user.is_authenticated %}
+          <h2>Добавить новую задачу</h2>
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+          </form>
+        {% else %}
+          <p>Пожалуйста, <a href="{% url 'users:login' %}">войдите</a> или <a href="{% url 'users:signup' %}">зарегистрируйтесь</a>, чтобы начать добавлять задачи.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
